@@ -2,6 +2,10 @@
 
 All notable changes to this crate are documented here.
 
+## 0.2.2
+
+- Added `StackMap::is_local`: whether a push makes one of the body's own variables rather than a temporary - nothing control reaches after the push pops the slot or pushes over it, so it lives until the frame is unwound at the return. A procedure's locals are pushed so at its start; a call's argument or an expression's operand is popped by the body. It follows the body's control flow, not its layout, so a pop that a backward branch reaches counts, as does a later merge of two paths that disagree about the slot. A push inside a `try` is never a local, since an exception the `try` handles discards it; a `try` with no end, which the compiler never writes, is taken to cover the rest of the body. On the compiled scripts of the Inno Setup test installers (30 procedures, 210 pushes) it picks out 18 locals, every one among the pushes at the start of its procedure.
+
 ## 0.2.1
 
 - Added `StackMap::slot_owner`: the instruction whose push made a stack slot live before an instruction. A body pops a temporary and pushes another at the same height, often of another type, so a slot's offset names different variables at different points; the push that made it is the variable. Two paths that disagree about the push leave the slot without an owner rather than a guessed one. On `code-tool6_4_3.exe` every local a body names has one.
